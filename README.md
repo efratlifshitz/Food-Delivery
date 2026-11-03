@@ -107,6 +107,41 @@ Start the Backend server
 ```bash
     npm start
 ```
+
+## Run the Backend with Docker
+
+Create `backend/.env` with the environment variables listed above, then run these commands from the repository root:
+
+```bash
+docker build -t food-delivery-backend ./backend
+docker run --name food-delivery-backend --env-file backend/.env -p 4000:4000 food-delivery-backend
+```
+
+The backend is available at `http://localhost:4000`. Configure `MONGO_URL` to point to a MongoDB instance reachable from the container. Uploaded images are stored in the container's `uploads` directory; mount a persistent volume there if uploads need to survive container replacement.
+
+## Run the Frontend with Docker
+
+With the backend running on port 4000, build and start the frontend from the repository root:
+
+```bash
+docker build -t food-delivery-frontend ./frontend
+docker run --name food-delivery-frontend -p 8080:80 food-delivery-frontend
+```
+
+Open `http://localhost:8080`. The frontend image defaults to calling the backend at `http://localhost:4000` from your browser. To use a different backend, pass its browser-accessible URL when building, for example `docker build --build-arg VITE_API_URL=https://your-backend.example.com -t food-delivery-frontend ./frontend`.
+
+## Run the Full Stack with Docker Compose
+
+Make sure `backend/.env` contains the backend settings from the environment-variable section. From the repository root, start MongoDB, the backend, the customer frontend, and the admin panel together:
+
+```powershell
+docker compose up --build
+```
+
+Open the customer site at `http://localhost:8082` and the admin panel at `http://localhost:8083`. The backend is available at `http://localhost:4001`. Compose connects the backend to its MongoDB service and keeps database data and uploaded images in named volumes.
+
+Stop the services with `Ctrl+C`, then run `docker compose down`. This keeps the data volumes. To remove the database and uploaded-image data as well, run `docker compose down -v`.
+
 ## Tech Stack
 * [React](https://reactjs.org/)
 * [Node.js](https://nodejs.org/en)
