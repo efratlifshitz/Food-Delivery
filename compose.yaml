@@ -2,6 +2,8 @@ services:
   mongo:
     image: mongo:7
     restart: unless-stopped
+    networks:
+      - backend-db
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -13,6 +15,9 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    networks:
+      - backend-db
+      - app
     env_file:
       - ./backend/.env
     environment:
@@ -31,6 +36,8 @@ services:
       args:
         VITE_API_URL: http://localhost:4001
     restart: unless-stopped
+    networks:
+      - app
     ports:
       - "8082:80"
     depends_on:
@@ -42,6 +49,8 @@ services:
       args:
         VITE_API_URL: http://localhost:4001
     restart: unless-stopped
+    networks:
+      - app
     ports:
       - "8083:80"
     depends_on:
@@ -50,3 +59,10 @@ services:
 volumes:
   mongo_data:
   backend_uploads:
+
+networks:
+  app:
+    driver: bridge
+  backend-db:
+    driver: bridge
+    internal: true
